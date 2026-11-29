@@ -59,21 +59,11 @@ TradingAgents is a multi-agent trading framework that mirrors the dynamics of re
 
 > TradingAgents framework is designed for research purposes. Trading performance may vary based on many factors, including the chosen backbone language models, model temperature, trading periods, the quality of data, and other non-deterministic factors. [It is not intended as financial, investment, or trading advice.](https://tauric.ai/disclaimer/)
 
-### Global-event research path in this branch
+### Global-event research path in this fork
 
-This branch also contains a separate, deliberately simpler experiment. Instead
-of running an LLM committee once for each named ticker, it collects a small set
-of broad world, business, technology, political, and economic trends; freezes
-the exact evidence visible at a cutoff; asks for one cross-sectional forecast
-per experimental arm; and lets deterministic code allocate and evaluate a
-portfolio.
-
-The differentiator is the end-to-end point-in-time experiment—global discovery,
-immutable evidence lineage, outcome-blind decisions, synchronized portfolios,
-costed controls, and later labels—not a claim that portfolio constraints or
-statistical tests are new. No result currently demonstrates alpha. See
-[`docs/global-event-v2.md`](docs/global-event-v2.md) for the exact claims and
-limitations.
+This fork adds a separate, deliberately simpler experiment.
+Instead of running an LLM committee once per named ticker, it collects broad world, business, technology, political, and economic news, freezes the exact evidence visible at a cutoff, asks for one cross-sectional forecast per experimental arm, and lets deterministic code allocate and evaluate a portfolio.
+No result currently demonstrates alpha; [`docs/global-event-v2.md`](docs/global-event-v2.md) holds its exact claims and limits.
 
 Our framework decomposes complex trading tasks into specialized roles.
 
@@ -299,63 +289,24 @@ tradingagents-backtest \
   --dry-run
 ```
 
-These tools filter captured rows by publication and receipt time, synchronize
-the cross-section, model costs, and support embargoed walk-forward folds. They
-still make one graph call per ticker and are distinct from the global-event
-experiment below.
+These tools filter captured rows by publication and receipt time, synchronize the cross-section, model costs, and support embargoed walk-forward folds.
+They still make one graph call per ticker, unlike the global-event experiment below.
 
 ### Global-event offline experiment
 
-The deployed system has one responsibility: collect broad evidence continuously
-and alert when collection is unhealthy. It has no model or broker key. Install
-the collector dependencies with `pip install '.[poller]'`; Fly setup and health
-checks are in [`docs/production-runbook.md`](docs/production-runbook.md).
+The deployed system only collects broad evidence and alerts when collection is unhealthy; it holds no model or broker key.
+Install the collector with `pip install '.[poller]'`; Fly setup, deploys, and health checks are in [`docs/production-runbook.md`](docs/production-runbook.md).
 
-Research proceeds through committed artifacts:
-
-```text
-collector -> immutable snapshot -> offline decide -> offline label -> evaluate
-```
-
-The offline command exposes one subcommand per boundary:
+Research runs offline through committed artifacts, one `tradingagents-research` subcommand per boundary:
 
 ```bash
-tradingagents-research snapshot --help
-tradingagents-research decide --help
-tradingagents-research label --help
-tradingagents-research evaluate --help
+tradingagents-research snapshot --help   # freeze the evidence visible at each cutoff
+tradingagents-research decide --help     # one structured call per arm and session, then deterministic allocation
+tradingagents-research label --help      # attach outcomes to a committed decision ID
+tradingagents-research evaluate --help   # costed portfolio versus benchmark
 ```
 
-The current thin runner makes the capability boundary concrete. `snapshot`
-freezes the exact eligible evidence, exact prior-day X availability, and
-coverage manifest at each cutoff.
-`decide` reads that artifact, makes one structured cross-sectional call per
-arm/session, and applies deterministic portfolio constraints. `label` accepts
-only a committed decision ID. `evaluate` verifies its exact label binding and
-reports the first costed portfolio-versus-benchmark path with missingness,
-drawdown, turnover, and a Newey-West mean diagnostic.
-
-Two limitations matter immediately. The default labeler records the yfinance
-adjusted-open response obtained at label time, not a price vintage captured at
-the historical session, and Yahoo's adjusted history can later revise. The
-checkpoint JSON validates declared dates and the
-returned model name, but does not prove the weights or training corpus behind a
-hosted model. The English-language, predominantly Western source mix is not
-global population sentiment, and its diversity/novelty ranking is heuristic—not
-mathematical information-gain maximization. The full protocol still needs
-captured price vintages, independent model-artifact verification, all declared
-baselines and ablations, embargoed walk-forward folds,
-bootstrap/multiplicity analysis, and a one-time holdout.
-The filesystem CLI also lacks a durable first-attempt registry and an OS-level
-sandbox between phases, so preserve every artifact, do not choose among reruns,
-and treat its current outputs as exploratory rather than confirmatory.
-
-This controls data-side look-ahead but cannot erase future facts already encoded
-in model weights. A hosted model alias and a LangGraph crash-resume checkpoint
-are not frozen model artifacts. Treat historical results as exploratory until an
-exact model checkpoint with a pre-period training cutoff and a point-in-time
-universe are available. The compact future adapter and open-source plan is in
-[`docs/future-platform-architecture.md`](docs/future-platform-architecture.md).
+Its outputs are exploratory, not confirmatory: what is built, what is missing, and the leakage rules are in [`docs/global-event-v2.md`](docs/global-event-v2.md), and the target design is in [`docs/future-platform-architecture.md`](docs/future-platform-architecture.md).
 
 ## Reproducibility
 
