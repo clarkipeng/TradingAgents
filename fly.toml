@@ -3,7 +3,8 @@
 #
 # Deploy and verify: see docs/production-runbook.md.
 #   - app name must be globally unique: change `app` below or let `fly launch` pick one
-#   - secrets (DB URL, source tokens) are set with `fly secrets set`, NOT here
+#   - secrets (DB URL, source tokens) are staged with `fly secrets import --stage`
+#     as the runbook describes, never here
 #   - data lives in Fly Managed Postgres via MEDIA_DB_URL; this worker is stateless
 #     and needs no Fly volume
 
@@ -34,7 +35,10 @@ kill_timeout = "300s"
 [env]
   # The collector identity never acquires DDL authority or migrates on boot.
   MEDIA_AUTO_MIGRATE = "false"
-  # This is the sole persistent runtime; disabling it is the emergency pause.
+  # True only for the already-approved `tradagent`; a fresh app keeps it false until
+  # setup is verified. False makes the worker refuse to start, and changing it needs
+  # a deploy, so it is not the emergency pause: scale to zero instead (runbook,
+  # "Pause safely").
   MEDIA_COLLECTION_ENABLED = "true"
   # Production preflight fails closed if the notification path is not configured.
   # Fresh forks may set this false only during an explicitly reviewed setup phase.
@@ -76,7 +80,8 @@ kill_timeout = "300s"
   processes = ["app"]
 
 # Smallest machine is ample: the poller's import surface is ~30 MB RSS and it is
-# network-bound, idle most of the hour. Bump memory only if you add many tickers.
+# network-bound, idle most of the hour. Global-only mode collects no ticker list, so
+# bump memory only if a cycle's measured RSS nears this limit.
 [[vm]]
   memory = "256mb"
   cpu_kind = "shared"
