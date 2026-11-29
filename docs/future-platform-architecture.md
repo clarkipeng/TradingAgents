@@ -158,7 +158,6 @@ Missing outcomes produce explicit missingness or predeclared carry-forward behav
 
 Evaluation constructs walk-forward folds, applies embargoes, runs champion and control portfolios, and publishes machine-readable plus human-readable reports.
 Research parameters are frozen before the final holdout is opened.
-Report null, negative, and incomplete results as first-class outcomes.
 
 ## Backtest and execution parity
 
@@ -250,8 +249,7 @@ Phase 1 (one collector with receipts, content vintages, heartbeat, and alerts; c
 ### Phase 3 — Establish evidence, not features
 
 - preregister the universe, horizons, baselines, costs, exclusions, power analysis, and one-time holdout policy;
-- run prospective shadow collection long enough to cover different regimes;
-- publish nulls and failure rates alongside efficacy; and
+- run prospective shadow collection long enough to cover different regimes; and
 - promote nothing without a statistically and economically meaningful result.
 
 ### Phase 4 — Generalize through real adapters

@@ -33,19 +33,23 @@ Before 21:00 today's X state is `scheduled`, which is healthy and silent; after 
 The same singleton worker also runs non-gating discovery shadow cycles ([`global-event-v2.md`](global-event-v2.md) describes what they collect and cost).
 They add no worker, database, model, broker, secret, or schema migration, and their failures stay visible in receipts and audit output without affecting formal coverage or readiness.
 
-Never put secrets in `fly.toml`, command history, tickets, or logs.
-Pipe them to `fly secrets import --stage -a tradagent`, clear the shell variables, and confirm only names with `fly secrets list -a tradagent`.
-A staged secret takes effect on the next deploy or Machine update.
-
-> **Credential output:** never run, capture, or paste `fly mpg status --json` or raw `fly mpg status` output: current `flyctl` versions include plaintext cluster credentials in it.
-> Use `fly status`, `fly checks list`, `fly releases`, `fly secrets list`, or `fly mpg users list <CLUSTER_ID>` for the narrow inventory you need.
-> When any Fly or database diagnostic could return credentials, project allowlisted fields and redact them inside the same process before emitting anything; never save or inspect a raw response.
-
 When the checked-in receiver contract changes, update the receiver before deploying the collector, as its README's "Updating an existing receiver" describes.
+
+## Credentials and diagnosis
+
+Read this before any `fly`, database, or provider command.
+
+- Never run, capture, or paste `fly mpg status --json` or raw `fly mpg status` output: current `flyctl` versions include plaintext cluster credentials in it.
+  Use `fly status`, `fly checks list`, `fly releases`, `fly secrets list`, or `fly mpg users list <CLUSTER_ID>` for the narrow inventory you need.
+- When any Fly or database diagnostic could return credentials, project allowlisted fields and redact them inside the same process before emitting anything; never save or inspect a raw response.
+- Report only secret names, presence booleans, digests, and fixed-vocabulary outcomes, never a value, database URL, token, webhook URL, or raw environment variable.
+- Never put secrets in `fly.toml`, command history, tickets, or logs.
+  Pipe them to `fly secrets import --stage -a tradagent`, clear the shell variables, and confirm only names with `fly secrets list -a tradagent`; a staged secret takes effect on the next deploy or Machine update.
+- X requests cost money: diagnose with the read-only modes in "Verify collection" or an isolated database or network probe, never a command that fetches from a provider.
 
 ## Deploy
 
-Every production release goes through the wrapper, from a clean committed tree:
+Every production release goes through the wrapper, from a clean committed tree, never around its preflight or health gate:
 
 ```bash
 scripts/deploy_collector.sh tradagent
